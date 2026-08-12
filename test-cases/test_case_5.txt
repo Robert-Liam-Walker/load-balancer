@@ -1,0 +1,22 @@
+# Test 5: Request heterogeneity + partial API support + fail-slow
+# Critical detail from autograder hint: "not all servers support all APIs".
+# Servers specialize:
+#   8001: api1 ONLY (api2_active=0), fast        (0.1s)
+#   8002: api2 ONLY (api1_active=0), medium      (0.2s) — fail-slow incident
+#   8003: both APIs, medium                       (0.2s)
+# So api1 traffic can only go to 8001 or 8003; api2 traffic can only go to 8002 or 8003.
+# Clients differ in api ratio, arrival distribution, and stickiness to stress the routing.
+
+# ---------- server configuration ----------
+# Server: port delay_factor min_api1 max_api1 min_api2 max_api2 limit_api1 limit_api2 api1_active api2_active [incident_type start_t duration_t [extra_delay]]
+
+Server: 8001 1.0 0.1 0.1 0.1 0.1 5 5 1 0
+Server: 8002 1.0 0.2 0.2 0.2 0.2 5 5 0 1 slowdown 12 10 0.5
+Server: 8003 1.0 0.2 0.2 0.2 0.2 5 5 1 1
+
+# ---------- client workload ----------
+# Client: rps duration api1_ratio stickiness distribution
+
+Client: 20 30 0.7 0 exponential
+Client: 15 30 0.3 0.6 pareto
+Client: 25 30 0.5 0 uniform

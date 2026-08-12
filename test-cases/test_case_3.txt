@@ -1,0 +1,20 @@
+# Test 3: Fail-stop behavior
+# 3 identical servers, each can handle ~50 rps (limit 10, delay 0.2s).
+# 3 clients × 25 rps = 75 rps aggregate — within capacity if all 3 are up,
+# but pushes the remaining 2 to ~38 rps each (well within their 50 rps each) when 8002 dies.
+# 8002 goes offline t=10s for 12s. LB must detect 503s and route around it,
+# then bring it back when it recovers at t=22s.
+
+# ---------- server configuration ----------
+# Server: port delay_factor min_api1 max_api1 min_api2 max_api2 limit_api1 limit_api2 api1_active api2_active [incident_type start_t duration_t [extra_delay]]
+
+Server: 8001 1.0 0.2 0.2 0.2 0.2 5 5 1 1
+Server: 8002 1.0 0.2 0.2 0.2 0.2 5 5 1 1 shutdown 10 12
+Server: 8003 1.0 0.2 0.2 0.2 0.2 5 5 1 1
+
+# ---------- client workload ----------
+# Client: rps duration api1_ratio stickiness distribution
+
+Client: 25 30 0.5 0 uniform
+Client: 25 30 0.5 0 uniform
+Client: 25 30 0.5 0 uniform

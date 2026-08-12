@@ -1,0 +1,24 @@
+# Test: High RPS — designed to expose proxy thread-count bottleneck
+# Backend is intentionally over-provisioned so it's never the bottleneck:
+#   3 servers × joint limit 40 / 0.2s = 600 RPS theoretical backend capacity
+# Workload: 3 clients × 90 rps = 270 rps aggregate (well within backend capacity)
+#
+# Expected behavior:
+#   threads=16:  16 / 0.2s = 80 rps proxy ceiling → backlog, queue depth warnings,
+#                inflated latency, throughput far below 270 rps
+#   threads=64:  64 / 0.2s = 320 rps proxy ceiling → no backlog, ~270 rps throughput,
+#                mean latency near 0.2s
+
+# ---------- server configuration ----------
+# Server: port delay_factor min_api1 max_api1 min_api2 max_api2 limit_api1 limit_api2 api1_active api2_active [incident_type start_t duration_t [extra_delay]]
+
+Server: 8001 1.0 0.2 0.2 0.2 0.2 20 20 1 1
+Server: 8002 1.0 0.2 0.2 0.2 0.2 20 20 1 1
+Server: 8003 1.0 0.2 0.2 0.2 0.2 20 20 1 1
+
+# ---------- client workload ----------
+# Client: rps duration api1_ratio stickiness distribution
+
+Client: 90 15 0.5 0 uniform
+Client: 90 15 0.5 0 uniform
+Client: 90 15 0.5 0 uniform

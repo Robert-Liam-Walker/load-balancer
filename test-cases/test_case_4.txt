@@ -1,0 +1,19 @@
+# Test 4: Fail-slow behavior
+# 3 identical servers. 8002 slows down at t=10s for 12s (extra +0.6s per request).
+# Normal latency 0.2s → during incident, 8002 serves at ~0.8s/request.
+# 3 clients × 30 rps = 90 rps aggregate. With 2 healthy servers and 1 slow,
+# a smart LB shifts more load to 8001/8003 (capacity ~50 rps each = 100 rps total).
+
+# ---------- server configuration ----------
+# Server: port delay_factor min_api1 max_api1 min_api2 max_api2 limit_api1 limit_api2 api1_active api2_active [incident_type start_t duration_t [extra_delay]]
+
+Server: 8001 1.0 0.2 0.2 0.2 0.2 5 5 1 1
+Server: 8002 1.0 0.2 0.2 0.2 0.2 5 5 1 1 slowdown 10 12 0.6
+Server: 8003 1.0 0.2 0.2 0.2 0.2 5 5 1 1
+
+# ---------- client workload ----------
+# Client: rps duration api1_ratio stickiness distribution
+
+Client: 30 30 0.5 0 uniform
+Client: 30 30 0.5 0 uniform
+Client: 30 30 0.5 0 uniform

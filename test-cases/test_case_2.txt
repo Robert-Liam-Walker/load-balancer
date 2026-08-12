@@ -1,0 +1,21 @@
+# Test 2: Heterogeneous servers
+# Servers differ in speed and capacity — LB should route proportional to capability.
+# 8001: fast & small  (0.1s, joint limit 6)   → max ~60 rps
+# 8002: medium        (0.2s, joint limit 10)  → max ~50 rps
+# 8003: slow & large  (0.4s, joint limit 20)  → max ~50 rps
+# Total capacity ~160 rps; clients send 45 rps so capacity isn't the bottleneck —
+# the test is whether the LB notices the speed difference.
+
+# ---------- server configuration ----------
+# Server: port delay_factor min_api1 max_api1 min_api2 max_api2 limit_api1 limit_api2 api1_active api2_active [incident_type start_t duration_t [extra_delay]]
+
+Server: 8001 1.0 0.1 0.1 0.1 0.1 3 3 1 1
+Server: 8002 1.0 0.2 0.2 0.2 0.2 5 5 1 1
+Server: 8003 1.0 0.4 0.4 0.4 0.4 10 10 1 1
+
+# ---------- client workload ----------
+# Client: rps duration api1_ratio stickiness distribution
+
+Client: 15 30 0.5 0 uniform
+Client: 15 30 0.5 0 uniform
+Client: 15 30 0.5 0 uniform
