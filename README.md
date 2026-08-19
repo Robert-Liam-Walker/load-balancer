@@ -1,7 +1,6 @@
 # Application-layer load balancer
 
-An HTTP proxy that spreads client requests across a pool of backend servers, written
-for CS 435 (Cloud Networking, Spring 2026), Machine Problem 4: Load Balancing Contest.
+An HTTP proxy that spreads client requests across a pool of backend servers.
 
 Clients send requests to `/proxy/api1` or `/proxy/api2`. The proxy picks a backend,
 forwards to `<backend>/api1`, and returns the response. The backends are not uniform
@@ -64,7 +63,6 @@ client.py                    load generator             (course-provided, unmodi
 requirements.txt             (course-provided)
 capability-files/            backend addresses and the APIs each one serves
 test-cases/                  scenario definitions
-CS435_MP4_Instructions.pdf   the assignment
 ```
 
 `server.py`, `client.py`, `requirements.txt`, `test-cases/test_case_0a.txt`,
@@ -114,5 +112,4 @@ fold it back in.
 
 This was a graded assignment, and the contest framing means the scoring favored
 throughput and tail latency under the scenarios above. The starter files listed
-earlier are the course's, not mine, and the assignment PDF is included because the
-proxy's design only makes sense against the constraints it sets.
+earlier are the course's, not mine.
